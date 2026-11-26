@@ -103,11 +103,15 @@ Scope {
     PanelWindow {
         id: win
 
+        // "always" keeps its reserved strip under a fullscreen window (the capsule slides away): giving the strip
+        // back re-tiles the desk, and a tiled fullscreen window then takes the tiled size and drops out of fullscreen
+        readonly property bool keepsZone: root.mode === "always" && !DeepFocus.active
+
         screen: Quickshell.screens[0]
-        visible: root.shown || slide.running
+        visible: root.shown || slide.running || keepsZone
         WlrLayershell.namespace: "jellyface-quill-dock"
         WlrLayershell.layer: WlrLayer.Top
-        exclusiveZone: root.mode === "always" && root.wanted ? capsule.height + 14 : 0
+        exclusiveZone: keepsZone ? capsule.height + 14 : 0
         anchors.bottom: true
         implicitWidth: Math.max(capsule.width + 40, 360)
         implicitHeight: capsule.height + 14 + 120 // room above for labels and the menu

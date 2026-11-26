@@ -33,8 +33,10 @@ Scope {
     PanelWindow {
         id: win
 
+        // stays mapped under a fullscreen window, just empty and click-through: dropping the surface dropped its
+        // reserved strip, COSMIC re-tiled the desk, and a fullscreen video (Brave's, say) took the tiled size and fell
+        // back out of fullscreen
         screen: Quickshell.screens[0]
-        visible: !CosmicWindows.fullscreen
         WlrLayershell.namespace: "jellyface-quill-sidebar"
         WlrLayershell.layer: WlrLayer.Top
         exclusiveZone: root.barWidth + root.margin
@@ -44,10 +46,10 @@ Scope {
         implicitWidth: root.barWidth + root.margin * 2
         color: "transparent"
         mask: Region {
-            item: bar
+            item: CosmicWindows.fullscreen ? null : bar
         }
 
-        BackgroundEffect.blurRegion: Theme.blur ? blur : null
+        BackgroundEffect.blurRegion: Theme.blur && !CosmicWindows.fullscreen ? blur : null
 
         Region {
             id: blur
@@ -68,6 +70,7 @@ Scope {
             width: root.barWidth + root.margin * a
             height: parent.height - root.margin * 2 * (1 - a)
             radius: root.barWidth / 2 * (1 - a)
+            visible: !CosmicWindows.fullscreen
             color: root.attached ? Theme.sheet : Theme.pane
             shadow: a < 0.5
             shadowStrength: 0.7
